@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Hub V1 Interface</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            color: #00ffcc;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.5s ease-in-out;
+            background: radial-gradient(circle, #1a1a1a 0%, #000 100%);
+        }
+
+        /* Schermen posities */
+        #bios-menu { left: -100%; background: #000; border: 2px solid #00ffcc; box-sizing: border-box; }
+        #clock-screen { left: 0; }
+        #home-assistant { left: 100%; background: #121212; }
+
+        /* Styling per scherm */
+        h1 { font-size: 5rem; text-shadow: 0 0 20px #00ffcc; margin: 0; }
+        .status { font-size: 1.2rem; color: #888; margin-top: 10px; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; width: 80%; }
+        .card { background: #1e1e1e; padding: 20px; border-radius: 10px; border-left: 5px solid #00ffcc; }
+
+        .bios-list { width: 80%; font-family: 'Courier New', monospace; color: #00ff00; }
+        .bios-item { margin-bottom: 10px; border-bottom: 1px dotted #333; display: flex; justify-content: space-between; }
+
+        #standby-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 100; display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s;
+        }
+    </style>
+</head>
+<body onclick="wakeUp()">
+
+    <div id="standby-overlay">
+        <p class="status">TOUCH TO START APEX HUB V1</p>
+    </div>
+
+    <div id="bios-menu" class="screen">
+        <h2 style="color: #00ff00;">APEX CORE BIOS v1.0</h2>
+        <div class="bios-list">
+            <div class="bios-item"><span>STORAGE (NVMe)</span><span>1.2TB / 2.0TB USED</span></div>
+            <div class="bios-item"><span>DATA TRANSFER</span><span>980 MB/s</span></div>
+            <div class="bios-item"><span>WIFI STATUS</span><span>WIFI 7 - ACTIVE</span></div>
+            <div class="bios-item"><span>LAN SWITCH</span><span>PORT 1-4 ACTIVE</span></div>
+            <div class="bios-item"><span>IRIS SYNC</span><span>CONNECTED</span></div>
+            <div class="bios-item"><span>GPU POWER LINK</span><span>7000W FLUX READY</span></div>
+        </div>
+        <p class="status">SWIPE RIGHT FOR CLOCK</p>
+    </div>
+
+    <div id="clock-screen" class="screen">
+        <div class="status">VOLTIC APEX HUB V1</div>
+        <h1 id="time">12:00</h1>
+        <p class="status">SYSTEMS ONLINE | I.R.I.S. READY</p>
+        <div style="margin-top: 50px; display: flex; gap: 20px;">
+            <span>← BIOS</span><span>HOME ASSISTANT →</span>
+        </div>
+    </div>
+
+    <div id="home-assistant" class="screen">
+        <h2>HOME ASSISTANT</h2>
+        <div class="grid">
+            <div class="card">💡 LIGHTS: ON</div>
+            <div class="card">🌡️ TEMP: 21°C</div>
+            <div class="card">🔒 SECURITY: ARMED</div>
+            <div class="card">🎥 CAMERAS: 4 ACTIVE</div>
+        </div>
+        <p class="status">SWIPE LEFT FOR CLOCK</p>
+    </div>
+
+    <script>
+        function wakeUp() {
+            document.getElementById('standby-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('standby-overlay').style.display = 'none';
+            }, 500);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('time').innerText = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        let touchstartX = 0;
+        let touchendX = 0;
+        let currentScreen = 0; // -1: BIOS, 0: CLOCK, 1: HOME
+
+        function handleGesture() {
+            if (touchendX < touchstartX - 50) move(1); // Swipe Left -> Home
+            if (touchendX > touchstartX + 50) move(-1); // Swipe Right -> BIOS
+        }
+
+        function move(dir) {
+            currentScreen = Math.max(-1, Math.min(1, currentScreen + dir));
+            const offset = -currentScreen * 100;
+            document.getElementById('bios-menu').style.transform = `translateX(${offset}%)`;
+            document.getElementById('clock-screen').style.transform = `translateX(${offset}%)`;
+            document.getElementById('home-assistant').style.transform = `translateX(${offset}%)`;
+        }
+
+        // Mouse/Touch events voor swipe
+        document.addEventListener('touchstart', e => touchstartX = e.changedTouches[0].screenX);
+        document.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            handleGesture();
+        });
+        
+        // Voor testen op laptop met muis
+        document.addEventListener('mousedown', e => touchstartX = e.screenX);
+        document.addEventListener('mouseup', e => {
+            touchendX = e.screenX;
+            handleGesture();
+        });
+    </script>
+</body>
+</html>
